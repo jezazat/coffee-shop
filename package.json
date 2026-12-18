@@ -4,15 +4,20 @@
   "type": "module",
   "scripts": {
     "start": "node src/app.ts",
-    "typecheck": "tsc --noEmit"
+    "serve": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^24.19.3",
-    "typescript": "~6.0"
+    "typescript": "~6.0",
+    "vitest": "^5.1.2"
   },
   "description": "",
   "main": "index.js",
   "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
     "undici-types": "^7.24.6"
   },
   "keywords": [],

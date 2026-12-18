@@ -1,3 +1,5 @@
+export { app } from './user-api.ts'
+
 import { initialMenu } from './coffee.ts'
 import {
   listAvailable,
