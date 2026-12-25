@@ -1,4 +1,6 @@
 import { Hono } from 'hono'
+import type { Coffee } from './coffee.ts'
+import { initialMenu } from './coffee.ts'
 
 interface User {
   id: number
@@ -9,6 +11,7 @@ interface User {
 
 const users: User[] = []
 let nextUserId = 1
+const coffees: Coffee[] = initialMenu.map((coffee) => ({ ...coffee }))
 
 export const app = new Hono()
 
@@ -36,6 +39,14 @@ function findUser(id: string): User | undefined {
     return undefined
   }
   return users.find((user) => user.id === parsedId)
+}
+
+function findCoffee(id: string): Coffee | undefined {
+  const parsedId = Number(id)
+  if (!Number.isSafeInteger(parsedId) || parsedId <= 0) {
+    return undefined
+  }
+  return coffees.find((coffee) => coffee.id === parsedId)
 }
 
 app.get('/api/hello', (context) => context.json({ message: 'Hello Hono server' }))
@@ -101,4 +112,27 @@ app.delete('/api/users/:id', (context) => {
   }
   users.splice(users.indexOf(user), 1)
   return context.body(null, 204)
+})
+
+app.get('/api/coffees/:id', (context) => {
+  const coffee = findCoffee(context.req.param('id'))
+  if (!coffee) {
+    return context.json({ error: 'Coffee not found' }, 404)
+  }
+  return context.json(coffee)
+})
+
+app.patch('/api/coffees/:id', async (context) => {
+  const coffee = findCoffee(context.req.param('id'))
+  if (!coffee) {
+    return context.json({ error: 'Coffee not found' }, 404)
+  }
+
+  const body = await readJsonBody(context)
+  if (!isRecord(body) || typeof body.available !== 'boolean') {
+    return context.json({ error: 'available must be a boolean' }, 400)
+  }
+
+  coffee.available = body.available
+  return context.json(coffee)
 })
